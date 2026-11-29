@@ -1,0 +1,539 @@
+{
+  "name": "linkedin-serper scraper + AI Qualifier",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "067379ea-54c2-4e88-aae1-235228d68e6f",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cc1d379b-1cd8-4238-903e-5adc588ae91b",
+              "name": "searchQuery",
+              "value": "site:linkedin.com/in (\"CEO\" OR \"Chief Executive Officer\" OR \"Founder\") (Egypt OR Egyptian)",
+              "type": "string"
+            },
+            {
+              "id": "302d0f0a-bbab-4f1d-ac83-1b0bf93c8b17",
+              "name": "apiKey",
+              "value": "PUT_YOUR_SERPER_API_KEY_HERE",
+              "type": "string"
+            },
+            {
+              "id": "d93ef2a8-b90e-492b-8197-1734d6389a7e",
+              "name": "maxPages",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "e60290e0-04ad-420b-9743-4767833e800c",
+              "name": "startIndex",
+              "value": 1,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d82dfe68-8590-42fb-8272-36eb6fb17dc7",
+      "name": "Set Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// يحوّل رد Serper لصفوف: name / title / link / snippet\nconst resp = $input.first().json;\nconst items = resp.organic || [];\nconst out = [];\n\nfor (const it of items) {\n  const link = it.link || '';\n\n  if (!/linkedin\\.com\\/in\\//i.test(link)) continue; // بروفايلات أشخاص بس\n\n  // العنوان عادةً: \"Name - Job Title - Company | LinkedIn\"\n  const clean = (it.title || '').replace(/\\s*\\|\\s*LinkedIn\\s*$/i, '');\n  const parts = clean.split(' - ');\n\n  out.push({\n    json: {\n      name: (parts[0] || '').trim(),\n      title: parts.slice(1).join(' - ').trim(),\n      link,\n      snippet: (it.snippet || '').replace(/\\s+/g, ' ').trim()\n    }\n  });\n}\n\nreturn out;\n"
+      },
+      "id": "c069c5fd-98dd-49f0-8842-5413660dca69",
+      "name": "Extract Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 1,
+        "unit": "seconds"
+      },
+      "id": "7e46f724-35dd-48ed-9f9e-3a81eec3d547",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        0
+      ],
+      "webhookId": "4f485d6d-cfe6-496d-95e9-7c041281ff00"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1v4YqxK8Rju58PPcU0J_M5Id1-8K4VKxuPMmdiOV_yRU",
+          "mode": "list",
+          "cachedResultName": "linkedin-leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1v4YqxK8Rju58PPcU0J_M5Id1-8K4VKxuPMmdiOV_yRU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1924994925,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1v4YqxK8Rju58PPcU0J_M5Id1-8K4VKxuPMmdiOV_yRU/edit#gid=1924994925"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.name }}",
+            "title": "={{ $json.title }}",
+            "link": "={{ $json.link }}",
+            "snippet": "={{ $json.snippet }}",
+            "company": "={{ $json.company }}",
+            "industry": "={{ $json.industry }}",
+            "decision_level": "={{ $json.decision_level }}",
+            "size_estimate": "={{ $json.size_estimate }}",
+            "confidence": "={{ $json.confidence }}",
+            "likely_needs": "={{ $json.likely_needs }}",
+            "fit_score": "={{ $json.fit_score }}",
+            "fit_reason": "={{ $json.fit_reason }}",
+            "offer": "={{ $json.offer }}",
+            "pitch_angle": "={{ $json.pitch_angle }}",
+            "outreach_draft": "={{ $json.outreach_draft }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "link",
+              "displayName": "link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "snippet",
+              "displayName": "snippet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "industry",
+              "displayName": "industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "decision_level",
+              "displayName": "decision_level",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "size_estimate",
+              "displayName": "size_estimate",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "likely_needs",
+              "displayName": "likely_needs",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fit_score",
+              "displayName": "fit_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "fit_reason",
+              "displayName": "fit_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "offer",
+              "displayName": "offer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "pitch_angle",
+              "displayName": "pitch_angle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "outreach_draft",
+              "displayName": "outreach_draft",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "bccb0c76-ecb2-4d46-8c86-e0c925e87c9c",
+      "name": "Add to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1760,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GNE4jhNDDS2oXLFZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\n// يحدد الصفحة التالية وهل نكمل البحث أم لا في Serper\n\nconst resp = $('search serper').last().json;\n\nconst currentPage = Number(resp.searchParameters?.page) || 1;\nconst maxPages = Number($('Set Fields').first().json.maxPages) || 1;\n\nconst nextPage = currentPage + 1;\nconst hasMore = nextPage <= maxPages;\n\nreturn [{\n  json: {\n    startIndex: nextPage,\n    page: currentPage,\n    hasMore\n  }\n}];\n"
+      },
+      "id": "096873e0-27b0-4168-ab79-ae9f59d3785b",
+      "name": "Pagination",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3294f1c1-46d4-49e9-afb8-340778f21f2b",
+              "leftValue": "={{ $json.hasMore }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "838bb6bc-5283-4782-bcf4-1f33874f595d",
+      "name": "Pagination Check",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://google.serper.dev/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-KEY",
+              "value": "={{ $('Set Fields').first().json.apiKey }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { q: $('Set Fields').first().json.searchQuery, gl: 'eg', hl: 'en', num: 10, page: $json.startIndex } }}",
+        "options": {}
+      },
+      "id": "081f19c1-d7b5-44c6-8f65-2d7818d93c07",
+      "name": "search serper",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "id": "305fe9e0-4011-4392-a7f9-f8a1612e6da1",
+      "name": "Aggregate Leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// بنجمع نتايج الصفحة كلها في طلب AI واحد (يوفّر حد Gemini المجاني)\nconst leads = $input.all().map(i => i.json);\nconst leadsText = leads.map((l, i) =>\n  `${i + 1}) Name: ${l.name} | Headline: ${l.title} | Snippet: ${(l.snippet || '').slice(0, 300)}`\n).join('\\n');\nreturn [{ json: { leads, leadsText, count: leads.length } }];"
+      }
+    },
+    {
+      "id": "78c6aa4e-fe19-450c-a25f-fe268aa9e2a5",
+      "name": "Lead Qualifier",
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are a lead-qualification analyst for a software services agency in Egypt.\nThe agency sells: (1) websites, (2) web and mobile apps, (3) business automation and AI workflows.\n\nIDEAL client: a small-to-mid-sized business whose decision-maker (owner, CEO, founder, managing director, general manager) can buy directly.\nNOT ideal (low score): very large corporations or multinationals with big in-house tech teams and long procurement; tiny one-person shops or individuals with no budget; people who are not decision-makers; software/IT agencies (they are competitors).\n\nBelow are {{ $json.count }} LinkedIn search results (headline + snippet only).\nJudge ONLY from the text given. Never invent facts such as company size, employee count, revenue or years of experience. If something cannot be inferred from the text, use \"unknown\".\n\nReturn ONLY a JSON array with exactly {{ $json.count }} objects, in the same order, each with these keys:\nindex (number, same as the list), company (string), industry (string), decision_level (\"owner/CEO\" | \"senior manager\" | \"other\" | \"unknown\"), size_estimate (\"micro\" | \"small\" | \"medium\" | \"large\" | \"unknown\"), confidence (\"low\" | \"medium\" | \"high\" - confidence in size_estimate), likely_needs (short string, based only on the text), fit_score (integer 1-10), fit_reason (one sentence), offer (\"website\" | \"app\" | \"automation\" | \"mix\"), pitch_angle (1-2 sentences on how to approach this business), outreach_draft (a short polite LinkedIn connection note, under 300 characters, English, personalised only with facts from the text; empty string if fit_score is below 7).\nNo markdown, no code fences, no extra text.\n\nResults:\n{{ $json.leadsText }}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      }
+    },
+    {
+      "id": "58b8ba92-c75b-4b21-81dd-36a6aff0da99",
+      "name": "Parse Qualification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "jsCode": "// يرجّع كل ليد بنتيجة الـ AI. لو الـ AI رجّع حاجة مش JSON، الليدز تفضل زي ما هي\nconst leads = $('Aggregate Leads').first().json.leads;\nconst raw = ($json.content?.parts || []).map(p => p.text || '').join('').trim();\nlet ai = [];\ntry {\n  const cleaned = raw.replace(/^```(?:json)?/i, '').replace(/```\\s*$/, '').trim();\n  ai = JSON.parse(cleaned);\n  if (!Array.isArray(ai)) ai = [];\n} catch (e) { ai = []; }\nconst byIndex = new Map(ai.map(a => [Number(a.index), a]));\nreturn leads.map((l, i) => {\n  const a = byIndex.get(i + 1) || {};\n  return { json: {\n    ...l,\n    company: a.company ?? '',\n    industry: a.industry ?? '',\n    decision_level: a.decision_level ?? '',\n    size_estimate: a.size_estimate ?? '',\n    confidence: a.confidence ?? '',\n    likely_needs: a.likely_needs ?? '',\n    fit_score: a.fit_score ?? '',\n    fit_reason: a.fit_reason ?? (ai.length ? '' : 'AI output could not be parsed'),\n    offer: a.offer ?? '',\n    pitch_angle: a.pitch_angle ?? '',\n    outreach_draft: a.outreach_draft ?? ''\n  }};\n});"
+      }
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Set Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Fields": {
+      "main": [
+        [
+          {
+            "node": "search serper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Results": {
+      "main": [
+        [
+          {
+            "node": "Aggregate Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Add to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to Sheets": {
+      "main": [
+        [
+          {
+            "node": "Pagination",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pagination": {
+      "main": [
+        [
+          {
+            "node": "Pagination Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pagination Check": {
+      "main": [
+        [
+          {
+            "node": "search serper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search serper": {
+      "main": [
+        [
+          {
+            "node": "Extract Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate Leads": {
+      "main": [
+        [
+          {
+            "node": "Lead Qualifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Qualifier": {
+      "main": [
+        [
+          {
+            "node": "Parse Qualification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Qualification": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "tags": []
+}

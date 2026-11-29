@@ -1,0 +1,370 @@
+{
+  "name": "linkedin-serper scraper",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "45c9f61e-18dc-4037-aa8f-d9f26e32a84a",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        4960,
+        1312
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cc1d379b-1cd8-4238-903e-5adc588ae91b",
+              "name": "searchQuery",
+              "value": "site:linkedin.com/in \"CEO\" \"technology\" Egypt",
+              "type": "string"
+            },
+            {
+              "id": "302d0f0a-bbab-4f1d-ac83-1b0bf93c8b17",
+              "name": "apiKey",
+              "value": "f4785f39f5eb12aeb0c2ea9c8d79480df934b81b",
+              "type": "string"
+            },
+            {
+              "id": "d93ef2a8-b90e-492b-8197-1734d6389a7e",
+              "name": "maxPages",
+              "value": 5,
+              "type": "number"
+            },
+            {
+              "id": "e60290e0-04ad-420b-9743-4767833e800c",
+              "name": "startIndex",
+              "value": 1,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "512b15f6-088d-483d-8d92-6fff8ed78cf1",
+      "name": "Set Fields",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        5184,
+        1312
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract search-result data only; no LinkedIn login/session scraping.\nconst resp = $input.first().json;\nconst items = resp.organic || [];\nconst out = [];\nconst seen = new Set();\n\n// بدل new URL: بنطلّع الـ slug بـ Regex (شغّال في أي بيئة)\nconst normalizeProfile = (raw) => {\n  const m = String(raw || '').match(/linkedin\\.com\\/in\\/([^/?#\\s]+)/i);\n  return m ? `https://www.linkedin.com/in/${m[1].toLowerCase()}/` : '';\n};\nconst cleanPhone = (raw) => raw.replace(/[^\\d+]/g, '').replace(/^00/, '+');\nconst stripMarks = (s) => String(s || '').replace(/[\\u200e\\u200f\\u202a-\\u202e]/g, '');\n\nfor (const it of items) {\n  const link = normalizeProfile(it.link);\n  if (!link || seen.has(link)) continue;\n  seen.add(link);\n\n  const clean = stripMarks(it.title).replace(/\\s*\\|\\s*LinkedIn\\s*$/i, '');\n  const parts = clean.split(' - ');\n  const snippet = stripMarks(it.snippet).replace(/\\s+/g, ' ').trim();\n\n  const emails = [...new Set((snippet.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/ig) || []).map(x => x.toLowerCase()))];\n  const rawPhones = snippet.match(/(?:\\+?\\d[\\d\\s().-]{7,}\\d)/g) || [];\n  const phones = [...new Set(rawPhones.map(cleanPhone).filter(x => {\n    const n = x.replace(/\\D/g, '').length; return n >= 9 && n <= 15;\n  }))];\n\n  out.push({ json: {\n    name: (parts[0] || '').trim(),\n    title: parts.slice(1).join(' - ').trim(),\n    link,\n    snippet,\n    email: emails[0] || '',\n    phone: phones[0] || '',\n    contact_source: (emails.length || phones.length) ? 'Search-result snippet (unverified)' : '',\n    profile_check: 'LinkedIn URL found in search results; manual profile verification required',\n    contact_check: (emails.length || phones.length) ? 'Unverified; validate before outreach' : 'Not found in search snippet'\n  }});\n}\n\n// لو فيه نتايج بس ولا واحدة اتقبلت، قولّي بدل ما تسكت\nif (items.length > 0 && out.length === 0) {\n  throw new Error('Got ' + items.length + ' results but none matched. First link: ' + (items[0].link || 'none'));\n}\nreturn out;"
+      },
+      "id": "8aba2e27-a680-47be-a09e-48c5701824f1",
+      "name": "Extract Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        5632,
+        1312
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "id": "72e16996-f2dc-424d-a6f3-6cd9ae977bb0",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        5840,
+        1312
+      ],
+      "webhookId": "4f485d6d-cfe6-496d-95e9-7c041281ff00"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1v4YqxK8Rju58PPcU0J_M5Id1-8K4VKxuPMmdiOV_yRU",
+          "mode": "list",
+          "cachedResultName": "linkedin-leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1v4YqxK8Rju58PPcU0J_M5Id1-8K4VKxuPMmdiOV_yRU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1924994925,
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1v4YqxK8Rju58PPcU0J_M5Id1-8K4VKxuPMmdiOV_yRU/edit#gid=1924994925"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.name }}",
+            "title": "={{ $json.title }}",
+            "link": "={{ $json.link }}",
+            "snippet": "={{ $json.snippet }}"
+          },
+          "matchingColumns": [
+            "link"
+          ],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "title",
+              "displayName": "title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "link",
+              "displayName": "link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "snippet",
+              "displayName": "snippet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "073f281b-2870-437f-9f08-ef547ab667b1",
+      "name": "Add to Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        6064,
+        1312
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6PguOdhcN3z89ySW",
+          "name": "Google Sheets account"
+        }
+      },
+      "notes": "Upserts by normalized LinkedIn profile URL to prevent duplicate rows across runs. Email/phone are extracted only when present in the search result snippet and are marked unverified. This node does not open or scrape LinkedIn profiles."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Serper: الصفحة برقم (1, 2, 3...). بنرجّع startIndex عشان نود البحث بتقراه\nconst resp = $('search serper').last().json;\nconst current = Number(resp.searchParameters?.page ?? 1);\nconst maxPages = Number($('Set Fields').first().json.maxPages) || 1;\nconst gotResults = (resp.organic || []).length > 0;\n\nreturn [{ json: {\n  startIndex: current + 1,\n  hasMore: gotResults && current < maxPages\n}}];"
+      },
+      "id": "d68bc4b2-77f5-4b19-9c54-28956f681af7",
+      "name": "Pagination",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6288,
+        1312
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3294f1c1-46d4-49e9-afb8-340778f21f2b",
+              "leftValue": "={{ $json.hasMore }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "e44274df-521c-4f62-93a3-f9e1c83dd69d",
+      "name": "Pagination Check",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        6512,
+        1312
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://google.serper.dev/search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-KEY",
+              "value": "={{ $('Set Fields').first().json.apiKey }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { q: $(\"Set Fields\").first().json.searchQuery, gl: \"eg\", hl: \"en\", num: 10, page: $json.startIndex } }}",
+        "options": {}
+      },
+      "id": "befa6ab5-fee9-4ed2-8dff-7c3b83b7e1eb",
+      "name": "search serper",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        5408,
+        1312
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Safety and data quality\n- Store the Serper API key in n8n Credentials; do not paste it into workflow JSON.\n- Contact details are extracted only if present in search snippets and are unverified.\n- Profile URLs are deduplicated/upserted by normalized LinkedIn URL. Search results do not prove current profile accuracy; manually verify before outreach.\n- For verified email/phone enrichment, connect a compliant business-data provider/API with its own credentials."
+      },
+      "id": "f212a333-84ab-4742-91d3-e51d7a68c704",
+      "name": "Data Quality Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        6080,
+        1072
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Set Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Fields": {
+      "main": [
+        [
+          {
+            "node": "search serper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Results": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Add to Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add to Sheets": {
+      "main": [
+        [
+          {
+            "node": "Pagination",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pagination": {
+      "main": [
+        [
+          {
+            "node": "Pagination Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pagination Check": {
+      "main": [
+        [
+          {
+            "node": "search serper",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search serper": {
+      "main": [
+        [
+          {
+            "node": "Extract Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f68ff4eb-3a7f-4e49-8e39-d6935be98707",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9b2cfe07a6c31d8cbad53b19618a033af824bad4e539683583f74cc61bfff271"
+  },
+  "nodeGroups": [],
+  "id": "4plwYGFW82j8qMSq",
+  "tags": []
+}
