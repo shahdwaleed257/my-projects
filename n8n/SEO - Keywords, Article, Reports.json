@@ -1,0 +1,2618 @@
+{
+  "name": "SEO Step 2 - Keywords, Article, SEO, Reports",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "SEO Step 1 - Find Articles",
+        "formDescription": "أدخلي الموضوع والتخصص وعدد المقالات والتاريخ الاختياري ورابط موقعك. سيُستخدم رابط الموقع كسياق للمحتوى المستهدف، وليس لتقييد البحث على موقعك فقط.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Topic",
+              "fieldName": "topic",
+              "placeholder": "eg.اخر تحديثات seo searches",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Niche",
+              "fieldName": "niche",
+              "placeholder": "e.g. health & nutrition"
+            },
+            {
+              "fieldLabel": "Number of Articles",
+              "fieldType": "number",
+              "fieldName": "articles_count",
+              "placeholder": "e.g. 5 (max 20)",
+              "defaultValue": "5",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Articles From Date (optional)",
+              "fieldType": "date",
+              "fieldName": "from_date"
+            },
+            {
+              "fieldLabel": "Website URL",
+              "fieldName": "website",
+              "placeholder": "https://example.com",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {
+          "path": "seo-step-1",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Step 1 started. Wait a few minutes, then open the Google Sheet: tab Runs (copy the Run ID) and tab Articles. Write yes in the Approved column for the articles you want, then run Step 2."
+            }
+          }
+        }
+      },
+      "id": "4a724dcf-cef6-4660-8bd1-b6ba86f7a36a",
+      "name": "SEO Request Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        896,
+        2560
+      ],
+      "webhookId": "d88dd3f1-52d1-4ca1-93de-37103ee54675"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8cced7be-4d23-4825-9d3c-63e7f120f075",
+              "name": "sheet_id",
+              "type": "string",
+              "value": "PASTE_YOUR_GOOGLE_SHEET_ID_HERE"
+            },
+            {
+              "id": "73b32f7c-6378-40bd-a227-5faed5b6f09c",
+              "name": "run_id",
+              "type": "string",
+              "value": "={{ 'RUN-' + $now.toFormat('yyyyLLdd-HHmmss') }}"
+            },
+            {
+              "id": "8b1227ce-3cea-4b4e-ae79-1d986e9d2fac",
+              "name": "run_date",
+              "type": "string",
+              "value": "={{ $now.toFormat('yyyy-LL-dd HH:mm') }}"
+            },
+            {
+              "id": "33106593-70f9-4844-9a22-79e6f2ae5141",
+              "name": "searxng_url",
+              "type": "string",
+              "value": "http://searxng:8080"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "8ae421e4-1892-4023-ab13-b1ac30e1317a",
+      "name": "Run Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1136,
+        2560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const f=$('SEO Request Form').first().json;\nconst r=$('Run Settings').first().json;\nreturn [{json:{'Run ID':r.run_id,'Run Date':r.run_date,'Topic':f.topic||'','Niche':f.niche||'','Language':'Arabic','Number of Articles':f.articles_count||'','From Date':f.from_date||'','Website':f.website||''}}];"
+      },
+      "id": "4a7f114e-2946-4f65-a4b6-40a93cb930f4",
+      "name": "Format Run Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        2560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE",
+          "mode": "list",
+          "cachedResultName": "SEO_Results_Sheet_Template",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1369979071,
+          "mode": "list",
+          "cachedResultName": "Runs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit#gid=1369979071"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Run ID": "={{ $json['Run ID'] }}",
+            "Run Date": "={{ $json['Run Date'] }}",
+            "Niche": "={{ $json.Niche }}",
+            "Language": "={{ $json.Language }}",
+            "Number of Articles": "={{ $json['Number of Articles'] }}",
+            "Website": "={{ $json.Website }}",
+            "From Date": "={{ $json['From Date'] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Run ID",
+              "displayName": "Run ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Run Date",
+              "displayName": "Run Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Niche",
+              "displayName": "Niche",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Language",
+              "displayName": "Language",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number of Articles",
+              "displayName": "Number of Articles",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "From Date",
+              "displayName": "From Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Website",
+              "displayName": "Website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Pages",
+              "displayName": "Pages",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "Search Console Property",
+              "displayName": "Search Console Property",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "GA4 Property ID",
+              "displayName": "GA4 Property ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "4986e71a-4aa2-4fde-b4cd-ef177553cfcc",
+      "name": "Save Run to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1616,
+        2560
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GNE4jhNDDS2oXLFZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Form inputs:\nTopic: {{ $(\"SEO Request Form\").first().json.topic }}\nNiche: {{ $(\"SEO Request Form\").first().json.niche || \"-\" }}\nLanguage: Arabic\nNumber of articles: {{ Math.min(Number($(\"SEO Request Form\").first().json.articles_count || 5), 20) }}\nFrom date: {{ $(\"SEO Request Form\").first().json.from_date || \"not specified\" }}\nToday: {{ $now.toFormat(\"yyyy-MM-dd\") }}\nUser website (for context only): {{ $(\"SEO Request Form\").first().json.website }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an autonomous SEO research agent. You receive the user's form inputs (topic, niche, language, number of articles, optional from-date, website) and must research the topic yourself using your tools.\nProcess: 1) Search with at least TWO different sources, using several query variants (topic, niche, latest updates, official sources, competitors) in the requested language and also in English if useful: SearXNG Search and Tavily Search for general web results; Bing News RSS and Google News RSS for recent news (XML items: read title, link, pubDate, source). Do NOT restrict to the user's own website. If a search tool returns an error or nothing, do not retry it more than once; continue with the other sources. 2) Pick the best distinct sources (different domains, prefer official/authoritative and recent; respect the from-date if given; Google News accepts operators such as when:7d or after:YYYY-MM-DD inside the query). 3) URLs: never return a news.google.com link as an article URL, because it is a redirect; find the publisher page by searching the headline with SearXNG or Tavily. For Bing News links, the publisher URL is the URL-decoded url parameter inside the bing.com/news/apiclick.aspx link. 4) Call Fetch Page for each chosen URL to read the real article text. 5) Return exactly the requested number of articles (fewer only if not enough good sources exist).\nRules: never invent URLs, titles, dates or facts; use only what the tools returned. Date = publication date if visible, else empty. 'text' = a faithful, detailed summary/extract in your own words of the article's concrete findings, updates and numbers (up to ~1500 words), written in the requested language. If a page can't be fetched, use the search snippet and say so.",
+          "maxIterations": 25
+        }
+      },
+      "id": "e17f8d4b-9740-4b8d-9202-a7837b37bc8a",
+      "name": "Research Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1856,
+        2560
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "maxOutputTokens": 16384,
+          "temperature": 0.3
+        }
+      },
+      "id": "aab7e5a3-25b3-4b13-a226-75da67556a1a",
+      "name": "Gemini - Research",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1680,
+        2864
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "0loCXuaLn9YFc88c",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Web search with Tavily (free plan, 1000 credits per month). Returns JSON with title, url and a content snippet per result. Good relevance for general research. Input: a search query.",
+        "method": "POST",
+        "url": "https://api.tavily.com/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: $fromAI('query','The web search query','string'), search_depth: 'basic', max_results: 8 }) }}",
+        "options": {
+          "timeout": 30000
+        },
+        "optimizeResponse": true,
+        "responseType": "text",
+        "truncateResponse": true,
+        "maxLength": 12000
+      },
+      "id": "ee0e7d6f-b240-4e51-969f-33586f0f6186",
+      "name": "Tavily Search",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        1872,
+        2848
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "EbEoy7w93kuCoQ80",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Free Bing News RSS feed for recent news articles. Returns XML items with title, link, pubDate and description. In each link the real publisher URL is the url parameter inside bing.com/news/apiclick.aspx (URL-encoded). Input: a search query.",
+        "url": "https://www.bing.com/news/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $fromAI('query','The web search query','string') }}"
+            },
+            {
+              "name": "format",
+              "value": "RSS"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        },
+        "optimizeResponse": true,
+        "responseType": "text",
+        "truncateResponse": true,
+        "maxLength": 9000
+      },
+      "id": "e385d09f-a8d5-435a-b39c-49161d888539",
+      "name": "Bing News RSS",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        2016,
+        2864
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Free Google News RSS feed for recent news. Returns XML items with title, link, pubDate and source. The links are Google redirect URLs (news.google.com/rss/articles/...), so use it only to discover recent headlines, dates and publishers. Operators like when:7d or after:2026-11-01 can be added to the query. Input: a search query.",
+        "url": "https://news.google.com/rss/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "q",
+              "value": "={{ $fromAI('query','The web search query','string') }}"
+            },
+            {
+              "name": "hl",
+              "value": "ar"
+            },
+            {
+              "name": "gl",
+              "value": "EG"
+            },
+            {
+              "name": "ceid",
+              "value": "EG:ar"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        },
+        "optimizeResponse": true,
+        "responseType": "text",
+        "truncateResponse": true,
+        "maxLength": 9000
+      },
+      "id": "34aab28c-ab5a-42ca-b403-1087ef245f62",
+      "name": "Google News RSS",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        2208,
+        2848
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Fetch the readable content of a web page by URL. Use it to read each chosen article.",
+        "url": "={{ $fromAI('url','Full article URL from search results','string') }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (compatible; SEOBot/1.0)"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000
+        },
+        "optimizeResponse": true,
+        "responseType": "html",
+        "cssSelector": "article, main, body",
+        "onlyContent": true,
+        "elementsToOmit": "script,style,nav,footer,header,aside,form",
+        "truncateResponse": true,
+        "maxLength": 12000
+      },
+      "id": "196e0eb0-1d3e-4205-9cbb-b8cee2467521",
+      "name": "Fetch Page",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        2368,
+        2864
+      ]
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"articles\": [{\"title\": \"title\", \"url\": \"https://...\", \"date\": \"YYYY-MM-DD or empty\", \"text\": \"detailed summary of the article findings\"}]}"
+      },
+      "id": "13bdd016-1041-45f9-82e4-4c050006196f",
+      "name": "Research Schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2544,
+        2880
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "output.articles",
+        "options": {}
+      },
+      "id": "33b5601e-5a8b-4d4a-a34b-489ede4603a7",
+      "name": "Split Articles",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        2160,
+        2560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const r=$('Run Settings').first().json;\nconst topic=$('SEO Request Form').first().json.topic;\nreturn $input.all().map(i=>({json:{'Run ID':r.run_id,'Run Date':r.run_date,'Topic':topic,'Title':i.json.title||'','URL':i.json.url||'','Published Date':i.json.date||'','Article Text':(i.json.text||'').slice(0,45000),'Approved':''}}));"
+      },
+      "id": "3c9270fb-5d52-44e0-b754-156d7b0dffd5",
+      "name": "Format Articles Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2352,
+        2560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE",
+          "mode": "list",
+          "cachedResultName": "SEO_Results_Sheet_Template",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1930448430,
+          "mode": "list",
+          "cachedResultName": "Articles",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit#gid=1930448430"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Run ID": "={{ $json['Run ID'] }}",
+            "Run Date": "={{ $json['Run Date'] }}",
+            "Topic": "={{ $json.Topic }}",
+            "Title": "={{ $json.Title }}",
+            "URL": "={{ $json.URL }}",
+            "Published Date": "={{ $json['Published Date'] }}",
+            "Article Text": "={{ $json['Article Text'] }}",
+            "Approved": "={{ $json.Approved }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Run ID",
+              "displayName": "Run ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Run Date",
+              "displayName": "Run Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "URL",
+              "displayName": "URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Published Date",
+              "displayName": "Published Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Article Text",
+              "displayName": "Article Text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Approved",
+              "displayName": "Approved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "e0772eea-d305-48a7-a567-d316d7bb17c0",
+      "name": "Save Articles to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2592,
+        2560
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GNE4jhNDDS2oXLFZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Step 1 of 2 - find articles\nThe user form asks only for topic, niche, article count, optional date, and target website URL. Arabic is the fixed language. The website URL is context for the SEO target, not a restriction on article discovery. Search Console and GA4 IDs are configured by the administrator in Step 2 Run Settings.\nConfigure Google Sheet ID and required credentials before running.",
+        "height": 240,
+        "width": 560
+      },
+      "id": "41479f4f-8851-43cb-bc0a-3ca2301744c8",
+      "name": "Note a104",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        864,
+        2256
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "SEO Step 2 - Keywords, Article, SEO",
+        "formDescription": "Runs on the articles you approved (Approved = yes) in the Articles tab.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Run ID (leave empty = latest run)",
+              "fieldName": "run_id",
+              "placeholder": "RUN-20261112-143000"
+            }
+          ]
+        },
+        "options": {
+          "path": "seo-step-2",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Step 2 started. Results are saved in the Google Sheet tabs: Analysis, Keywords, Article, SEO, Internal Links. Excel reports: open this workflow Executions, open the last Excel nodes, Binary tab, Download."
+            }
+          }
+        }
+      },
+      "id": "908918d7-60fa-432e-84fa-7f84e49cafc5",
+      "name": "SEO Step 2 Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -144,
+        3472
+      ],
+      "webhookId": "14914ca6-aa76-43f5-a59c-48ddc607849a"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE",
+          "mode": "list",
+          "cachedResultName": "SEO_Results_Sheet_Template",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1369979071,
+          "mode": "list",
+          "cachedResultName": "Runs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit#gid=1369979071"
+        },
+        "options": {}
+      },
+      "id": "1e399350-f078-4880-b2b4-0c81372fb58c",
+      "name": "Read Runs",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        336,
+        3472
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GNE4jhNDDS2oXLFZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const wanted=String($('Run Settings1').first().json.run_id_input||'').trim();\nconst rows=$input.all().map(i=>i.json).filter(r=>r['Run ID']);\nif(!rows.length) throw new Error('Runs tab is empty. Run Step 1 first.');\nconst run=wanted?rows.find(r=>String(r['Run ID']).trim()===wanted):rows[rows.length-1];\nif(!run) throw new Error('Run ID not found in Runs tab: '+wanted);\nreturn [{json:{\n  run_id:String(run['Run ID']).trim(),\n  topic:run['Topic']||'',\n  niche:run['Niche']||'',\n  language:run['Language']||'Arabic',\n  articles_count:run['Number of Articles'],\n  from_date:run['From Date']||'',\n  website:run['Website']||'',\n  pages:run['Pages']||'',\n  gsc_site:String($('Run Settings1').first().json.gsc_site||'').trim(),\n  ga4_property:String($('Run Settings1').first().json.ga4_property||'').trim()\n}}];"
+      },
+      "id": "d29fb948-d024-41a7-b32d-a4cd7096b6d0",
+      "name": "Run Inputs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        576,
+        3472
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE",
+          "mode": "list",
+          "cachedResultName": "SEO_Results_Sheet_Template",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1930448430,
+          "mode": "list",
+          "cachedResultName": "Articles",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit#gid=1930448430"
+        },
+        "options": {}
+      },
+      "id": "36536df9-2a09-4058-8d94-f145847cf43e",
+      "name": "Read Articles",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        816,
+        3472
+      ],
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GNE4jhNDDS2oXLFZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst inputs = $('Run Inputs').first().json;\nconst id = inputs.run_id;\n\nconst rows = $input.all()\n  .map(i => i.json)\n  .filter(r =>\n    String(r['Run ID'] || '').trim() === id &&\n    String(r['Approved'] || '').trim().toLowerCase() === 'yes'\n  );\n\nif (!rows.length) {\n  throw new Error('No approved articles for ' + id);\n}\n\nreturn rows.map(r => ({\n  json: {\n    run_id: id,\n    topic: inputs.topic || r['Topic'] || '',\n    niche: inputs.niche || '',\n    language: inputs.language || 'Arabic',\n    website: inputs.website || '',\n    title: r['Title'] || '',\n    url: r['URL'] || '',\n    date: r['Published Date'] || '',\n    text: r['Article Text'] || ''\n  }\n}));\n"
+      },
+      "id": "87c42e4e-299a-4c0d-b022-8a054a742471",
+      "name": "Approved Articles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1056,
+        3472
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "results",
+        "options": {}
+      },
+      "id": "13964e4c-01b8-4cdb-a196-31d5a267959c",
+      "name": "Collect Search Results",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1296,
+        3472
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://suggestqueries.google.com/complete/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "client",
+              "value": "firefox"
+            },
+            {
+              "name": "hl",
+              "value": "={{ $(\"Run Inputs\").first().json.language === \"Arabic\" ? \"ar\" : \"en\" }}"
+            },
+            {
+              "name": "q",
+              "value": "={{ $json.results[0].niche }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": []
+        },
+        "options": {}
+      },
+      "id": "366c847e-0c81-4df8-9bfd-08aff44f2f7c",
+      "name": "Autocomplete Keyword Ideas (free)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1536,
+        3472
+      ],
+      "executeOnce": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "suggestions",
+        "options": {}
+      },
+      "id": "258dcc77-ca54-4890-acbb-9825f227310b",
+      "name": "Collect Keyword Ideas",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        1776,
+        3472
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Topic: {{ $(\"Run Inputs\").first().json.topic }}\nNiche: {{ $(\"Run Inputs\").first().json.niche }}\nLanguage: {{ $(\"Run Inputs\").first().json.language }}\n\nSearch results (JSON):\n{{ JSON.stringify($(\"Collect Search Results\").first().json.results.map(r => ({title:r.title,url:r.url,date:r.date,text:(r.text||\"\").slice(0,5000)}))) }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an SEO research analyst. Analyze the provided search results only; never invent URLs. Extract key findings, recurring topics, content gaps, source list with URLs, and competitor observations with SEO opportunities. Write values in the requested language. Each result includes title, url, publish date and the article text; base your findings on the article text, list concrete updates/findings with their source and date, and include each source's date."
+        }
+      },
+      "id": "0d31ca4e-0d89-4095-87e8-2805eb2ec195",
+      "name": "Article Analysis Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2112,
+        3200
+      ]
+    },
+    {
+      "parameters": {
+        "options": {
+          "maxOutputTokens": 8192,
+          "temperature": 0.3
+        }
+      },
+      "id": "34cece5c-2e9d-4be3-8031-1f23ef399317",
+      "name": "Gemini - Analysis",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2208,
+        3520
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "0loCXuaLn9YFc88c",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"key_findings\":[\"finding\"],\"recurring_topics\":[\"topic\"],\"content_gaps\":[\"gap\"],\"sources\":[{\"title\":\"title\",\"url\":\"https://...\",\"takeaway\":\"summary\",\"date\":\"date or empty\"}],\"competitors\":[{\"title\":\"title\",\"url\":\"https://...\",\"topic\":\"topic\",\"observation\":\"notes\",\"seo_opportunity\":\"opportunity\"}]}"
+      },
+      "id": "ce11182e-6c73-4f23-a721-c1525d5670f8",
+      "name": "Analysis Schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2400,
+        3504
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Topic: {{ $(\"Run Inputs\").first().json.topic }}\nLanguage: {{ $(\"Run Inputs\").first().json.language }}\n\nGoogle Autocomplete suggestions (real data):\n{{ JSON.stringify($(\"Collect Keyword Ideas\").first().json.suggestions) }}\n\nResearch analysis:\n{{ JSON.stringify($(\"Article Analysis Agent\").first().json.output) }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a keyword research specialist. Build the keyword map ONLY from the autocomplete suggestions and research analysis provided. Do NOT invent search volumes or CPC numbers; no volume data is available in this free setup. Pick one primary keyword, secondary keywords, related terms, search intent, and map each keyword to a target article section and a priority."
+        }
+      },
+      "id": "3acbf23d-7286-45f5-bdf4-c071aa6619a1",
+      "name": "Keyword Research Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2672,
+        3504
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.7-flash",
+        "options": {
+          "maxOutputTokens": 8192,
+          "temperature": 0.2
+        }
+      },
+      "id": "fd4d203d-3e37-4039-8909-f8ec666db5ca",
+      "name": "Gemini - Keywords",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2720,
+        3760
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "0loCXuaLn9YFc88c",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"primary_keyword\":\"keyword\",\"search_intent\":\"informational\",\"secondary_keywords\":[\"kw\"],\"related_terms\":[\"term\"],\"keyword_map\":[{\"keyword\":\"kw\",\"type\":\"primary|secondary|related\",\"intent\":\"informational\",\"target_section\":\"H2 title or page\",\"priority\":\"high|medium|low\",\"source\":\"autocomplete|search-results\"}]}"
+      },
+      "id": "2587aa43-2e50-4116-b9b8-bbb3adbc5e91",
+      "name": "Keyword Schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2896,
+        3760
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write the article.\nTopic: {{ $(\"Run Inputs\").first().json.topic }}\nNiche: {{ $(\"Run Inputs\").first().json.niche }}\nLanguage: {{ $(\"Run Inputs\").first().json.language }}\n\nKeyword plan:\n{{ JSON.stringify($(\"Keyword Research Agent\").first().json.output) }}\n\nResearch:\n{{ JSON.stringify($(\"Article Analysis Agent\").first().json.output) }}",
+        "options": {
+          "systemMessage": "You are an expert SEO content writer. Write an original, well-structured article in Markdown in the requested language with: one H1; an introduction; a dedicated 'latest updates' section (in Arabic: آخر التحديثات) that lists each concrete update or finding from the research together with its source name and publication date; main sections with H2/H3 headings; a conclusion (in Arabic: خاتمة); a short FAQ; and a final Sources section (in Arabic: المصادر) listing each source title, URL and date taken from the research. Ground every claim in the provided research. If the research does not contain a specific update, name or date, do not state one and never guess. Do not use code blocks or ASCII trees; use lists or tables instead. Apply E-E-A-T (cite sources by name) and GEO (clear direct answers, definitions, lists suitable for AI answer engines). Integrate the primary and secondary keywords naturally; never keyword-stuff. Do not copy source text and do not invent statistics or facts."
+        }
+      },
+      "id": "6cec929d-1634-4be6-8f20-ed468c80784b",
+      "name": "AI Article Writer Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        672,
+        4240
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.8-flash",
+        "options": {
+          "maxOutputTokens": 16384,
+          "temperature": 0.7
+        }
+      },
+      "id": "165f3414-3f6c-4d5c-8d32-2a273653d3de",
+      "name": "Gemini - Writer",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        4448
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "0loCXuaLn9YFc88c",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Primary keyword plan:\n{{ JSON.stringify($(\"Keyword Research Agent\").first().json.output) }}\n\nArticle:\n{{ $(\"AI Article Writer Agent\").first().json.output }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an on-page SEO specialist. Create an accurate Meta Title (max 60 characters) and Meta Description (max 155 characters) matching the search intent, a URL slug, and review headings, keyword placement, structure and readability of the article, returning concrete recommendations. Write in the article language."
+        }
+      },
+      "id": "4bd5e89d-b92d-4dc6-8700-e069944c573c",
+      "name": "SEO Optimization & Metadata Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1216,
+        4304
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.8-flash",
+        "options": {
+          "maxOutputTokens": 8192,
+          "temperature": 0.2
+        }
+      },
+      "id": "eccbdc23-29b3-4dfc-9391-6ca7c25c02bc",
+      "name": "Gemini - SEO",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1184,
+        4576
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "0loCXuaLn9YFc88c",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"meta_title\":\"title (max 60 chars)\",\"meta_description\":\"description (max 155 chars)\",\"suggested_slug\":\"slug\",\"on_page_recommendations\":[{\"area\":\"headings|keywords|metadata|structure|readability\",\"issue\":\"issue\",\"recommendation\":\"fix\"}],\"seo_score_estimate_note\":\"qualitative note\"}"
+      },
+      "id": "909f19f8-cb7f-4163-8c98-f728a80926a9",
+      "name": "SEO Schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1344,
+        4544
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Website pages (use ONLY these URLs):\n{{ $(\"Run Inputs\").first().json.pages || \"No pages provided\" }}\n\nArticle:\n{{ $(\"AI Article Writer Agent\").first().json.output }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an internal linking specialist. Recommend internal links from the article to the provided website pages only, with natural anchor text and the section where each link fits. Prioritize important and topically related pages. If no pages are provided return an empty internal_links array. Never invent URLs."
+        }
+      },
+      "id": "26a5e75f-ff58-4621-ad67-9ddb079f352c",
+      "name": "Internal Linking Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        2112,
+        4304
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.8-flash",
+        "options": {
+          "maxOutputTokens": 4096,
+          "temperature": 0.2
+        }
+      },
+      "id": "7ed4bf18-d4fb-4755-a09c-1e7c8a22feed",
+      "name": "Gemini - Linking",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2112,
+        4528
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "0loCXuaLn9YFc88c",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"internal_links\":[{\"target_url\":\"https://...\",\"anchor_text\":\"anchor\",\"place_in_section\":\"heading\",\"reason\":\"why\"}]}"
+      },
+      "id": "10d37a37-3997-4f2e-95c7-2b3e0baf6af9",
+      "name": "Linking Schema",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2256,
+        4528
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://www.googleapis.com/webmasters/v3/sites/{{ encodeURIComponent($(\"Run Inputs\").first().json.gsc_site || \"\") }}/searchAnalytics/query",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ startDate: $now.minus({ days: 90 }).toFormat(\"yyyy-MM-dd\"), endDate: $now.minus({ days: 3 }).toFormat(\"yyyy-MM-dd\"), dimensions: [\"query\"], rowLimit: 25 }) }}",
+        "options": {}
+      },
+      "id": "c5bfa999-c727-4736-bf8a-883a93ba657e",
+      "name": "Search Console Performance (free API)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2848,
+        4256
+      ],
+      "executeOnce": true,
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "to6bW7zqZWJZZZrO",
+          "name": "Google account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Needs a Google OAuth2 API credential with scope https://www.googleapis.com/auth/webmasters.readonly and Search Console API enabled."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "topic",
+              "type": "string",
+              "value": "={{ $(\"Run Inputs\").first().json.topic }}"
+            },
+            {
+              "id": "a2",
+              "name": "article_markdown",
+              "type": "string",
+              "value": "={{ $(\"AI Article Writer Agent\").first().json.output }}"
+            },
+            {
+              "id": "a3",
+              "name": "meta",
+              "type": "object",
+              "value": "={{ $(\"SEO Optimization & Metadata Agent\").first().json.output }}"
+            },
+            {
+              "id": "a4",
+              "name": "internal_links",
+              "type": "array",
+              "value": "={{ $(\"Internal Linking Agent\").first().json.output.internal_links }}"
+            },
+            {
+              "id": "a5",
+              "name": "keyword_plan",
+              "type": "object",
+              "value": "={{ $(\"Keyword Research Agent\").first().json.output }}"
+            },
+            {
+              "id": "a6",
+              "name": "research",
+              "type": "object",
+              "value": "={{ $(\"Article Analysis Agent\").first().json.output }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f1f594d1-3b9b-4fe5-ae82-4ca848639ea8",
+      "name": "Package Results",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        2576,
+        4480
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "research.competitors",
+        "options": {}
+      },
+      "id": "143848fe-d173-4216-a5e0-7b477a3fc57e",
+      "name": "Split Competitors",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        3008,
+        4496
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "competitor_report",
+        "options": {
+          "fileName": "competitor-research.xlsx",
+          "sheetName": "Competitors"
+        }
+      },
+      "id": "8365f932-bd0f-4a47-911f-2fda1275aa91",
+      "name": "Competitor Research Excel",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        3296,
+        4496
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "keyword_plan.keyword_map",
+        "options": {}
+      },
+      "id": "3973cb8d-0098-49a6-8c43-a2206c0a5d6e",
+      "name": "Split Keywords",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        2992,
+        4720
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "xlsx",
+        "binaryPropertyName": "keyword_report",
+        "options": {
+          "fileName": "keyword-analysis.xlsx",
+          "sheetName": "Keywords"
+        }
+      },
+      "id": "810f4a73-d124-4a13-bd08-51042a629821",
+      "name": "Keyword Analysis Excel",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        3360,
+        4720
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const run=new Date().toISOString().slice(0,16).replace('T',' ');const topic=$('Run Inputs').first().json.topic;const o=$input.first().json.output;const rows=[];const add=r=>rows.push({json:{'Run Date':run,'Topic':topic,...r}});\n\n(o.key_findings||[]).forEach(x=>add({Section:'Key finding',Item:x,URL:'',Details:'',Opportunity:''}));\n(o.recurring_topics||[]).forEach(x=>add({Section:'Recurring topic',Item:x,URL:'',Details:'',Opportunity:''}));\n(o.content_gaps||[]).forEach(x=>add({Section:'Content gap',Item:x,URL:'',Details:'',Opportunity:''}));\n(o.sources||[]).forEach(s=>add({Section:'Source',Item:s.title,URL:s.url,Details:s.takeaway+(s.date?' ['+s.date+']':''),Opportunity:''}));\n(o.competitors||[]).forEach(c=>add({Section:'Competitor',Item:c.title,URL:c.url,Details:c.observation,Opportunity:c.seo_opportunity}));\nreturn rows;"
+      },
+      "id": "4c067afa-f0c5-476e-bc56-36fb7b4c38db",
+      "name": "Format Analysis Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2736,
+        3248
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE",
+          "mode": "list",
+          "cachedResultName": "SEO_Results_Sheet_Template",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1000547142,
+          "mode": "list",
+          "cachedResultName": "Analysis",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit#gid=1000547142"
+        },
+        "options": {}
+      },
+      "id": "959afdbc-27b2-4f69-9d8d-298db3ddc475",
+      "name": "Save Analysis to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3104,
+        3248
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GNE4jhNDDS2oXLFZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const run=new Date().toISOString().slice(0,16).replace('T',' ');const topic=$('Run Inputs').first().json.topic;const o=$input.first().json.output;const rows=[];const add=r=>rows.push({json:{'Run Date':run,'Topic':topic,...r}});\n\n(o.keyword_map||[]).forEach(k=>add({Keyword:k.keyword,Type:k.type,Intent:k.intent,'Target Section':k.target_section,Priority:k.priority,Source:k.source}));\nreturn rows;"
+      },
+      "id": "0f702b39-e7a2-49bf-97b3-e9e4d3ca078e",
+      "name": "Format Keywords Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3184,
+        3552
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE",
+          "mode": "list",
+          "cachedResultName": "SEO_Results_Sheet_Template",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1930448430,
+          "mode": "list",
+          "cachedResultName": "Articles",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit#gid=1930448430"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Run ID",
+              "displayName": "Run ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Run Date",
+              "displayName": "Run Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "URL",
+              "displayName": "URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Published Date",
+              "displayName": "Published Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Article Text",
+              "displayName": "Article Text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Approved",
+              "displayName": "Approved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "2d67beba-6457-4e3f-9c76-e4c28a590536",
+      "name": "Save Keywords to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3456,
+        3536
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GNE4jhNDDS2oXLFZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const run=new Date().toISOString().slice(0,16).replace('T',' ');const topic=$('Run Inputs').first().json.topic;const o=$input.first().json.output;const rows=[];const add=r=>rows.push({json:{'Run Date':run,'Topic':topic,...r}});\n\nconst lang=$('Run Inputs').first().json.language;\nreturn [{json:{'Run Date':run,'Topic':topic,'Language':lang,'Article (Markdown)':String($input.first().json.output).slice(0,49000)}}];"
+      },
+      "id": "174c76b7-bbf1-4b6e-87d6-55d8104914f2",
+      "name": "Format Article Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1296,
+        4048
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE",
+          "mode": "list",
+          "cachedResultName": "SEO_Results_Sheet_Template",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1930448430,
+          "mode": "list",
+          "cachedResultName": "Articles",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit#gid=1930448430"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Run ID",
+              "displayName": "Run ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Run Date",
+              "displayName": "Run Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "URL",
+              "displayName": "URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Published Date",
+              "displayName": "Published Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Article Text",
+              "displayName": "Article Text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Approved",
+              "displayName": "Approved",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "237ff537-8e66-4942-836e-b620c2474dc4",
+      "name": "Save Article to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1712,
+        4080
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GNE4jhNDDS2oXLFZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const run=new Date().toISOString().slice(0,16).replace('T',' ');const topic=$('Run Inputs').first().json.topic;const o=$input.first().json.output;const rows=[];const add=r=>rows.push({json:{'Run Date':run,'Topic':topic,...r}});\n\nadd({Item:'Meta Title',Area:'metadata',Value:o.meta_title,Recommendation:''});\nadd({Item:'Meta Description',Area:'metadata',Value:o.meta_description,Recommendation:''});\nadd({Item:'Slug',Area:'metadata',Value:o.suggested_slug,Recommendation:''});\n(o.on_page_recommendations||[]).forEach(r=>add({Item:'Recommendation',Area:r.area,Value:r.issue,Recommendation:r.recommendation}));\nreturn rows;"
+      },
+      "id": "ff0573e0-b7ca-4d02-b5c5-904f52758a8e",
+      "name": "Format SEO Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1680,
+        4544
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE",
+          "mode": "list",
+          "cachedResultName": "SEO_Results_Sheet_Template",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1302819062,
+          "mode": "list",
+          "cachedResultName": "SEO",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit#gid=1302819062"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Run Date",
+              "displayName": "Run Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Item",
+              "displayName": "Item",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Area",
+              "displayName": "Area",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Value",
+              "displayName": "Value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Recommendation",
+              "displayName": "Recommendation",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "97d08414-3338-4421-bd1f-1bc05c56ba89",
+      "name": "Save SEO to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1936,
+        4640
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GNE4jhNDDS2oXLFZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const run=new Date().toISOString().slice(0,16).replace('T',' ');const topic=$('Run Inputs').first().json.topic;const o=$input.first().json.output;const rows=[];const add=r=>rows.push({json:{'Run Date':run,'Topic':topic,...r}});\n\n(o.internal_links||[]).forEach(l=>add({'Target URL':l.target_url,'Anchor Text':l.anchor_text,Section:l.place_in_section,Reason:l.reason}));\nif(!rows.length) add({'Target URL':'(no pages provided)','Anchor Text':'',Section:'',Reason:''});\nreturn rows;"
+      },
+      "id": "b435309a-399b-4bfa-8a56-f0c2ceb759f6",
+      "name": "Format Internal Links Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2400,
+        4800
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE",
+          "mode": "list",
+          "cachedResultName": "SEO_Results_Sheet_Template",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2139405671,
+          "mode": "list",
+          "cachedResultName": "Internal Links",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit#gid=2139405671"
+        },
+        "options": {}
+      },
+      "id": "6336aa59-0044-4a0d-bba8-c4d6a73c01d7",
+      "name": "Save Internal Links to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2704,
+        4800
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GNE4jhNDDS2oXLFZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://analyticsdata.googleapis.com/v1beta/properties/{{ $(\"Run Inputs\").first().json.ga4_property || \"\" }}:runReport",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleOAuth2Api",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ dateRanges:[{startDate:\"90daysAgo\",endDate:\"yesterday\"}], dimensions:[{name:\"pagePath\"}], metrics:[{name:\"screenPageViews\"},{name:\"activeUsers\"},{name:\"sessions\"}], orderBys:[{metric:{metricName:\"screenPageViews\"},desc:true}], limit:25 }) }}",
+        "options": {}
+      },
+      "id": "91becd2e-7bc2-4c69-9271-248b9727d2cc",
+      "name": "Google Analytics 4 Report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2720,
+        4032
+      ],
+      "credentials": {
+        "googleOAuth2Api": {
+          "id": "to6bW7zqZWJZZZrO",
+          "name": "Google account"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Needs a Google OAuth2 API credential with scope https://www.googleapis.com/auth/analytics.readonly and Google Analytics Data API enabled."
+    },
+    {
+      "parameters": {
+        "jsCode": "const run=new Date().toISOString().slice(0,16).replace('T',' ');const topic=$('Run Inputs').first().json.topic;\nconst e=$input.first().json.error;const msg=e?(typeof e==='string'?e:(e.message||JSON.stringify(e))):'';\nif(msg) return [{json:{'Run Date':run,'Topic':topic,'Query':'ERROR: '+msg.slice(0,300),'Clicks':'','Impressions':'','CTR':'','Position':''}}];\nconst rows=($input.first().json.rows)||[];\nif(!rows.length) return [{json:{'Run Date':run,'Topic':topic,'Query':'(no data returned yet - normal for a new site)','Clicks':'','Impressions':'','CTR':'','Position':''}}];\nreturn rows.map(r=>({json:{'Run Date':run,'Topic':topic,'Query':(r.keys||[])[0]||'','Clicks':r.clicks,'Impressions':r.impressions,'CTR':r.ctr,'Position':r.position}}));"
+      },
+      "id": "5793bada-3599-4b00-8b84-aa53789b366e",
+      "name": "Format Search Console Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3184,
+        4272
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE",
+          "mode": "list",
+          "cachedResultName": "SEO_Results_Sheet_Template",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 18143609,
+          "mode": "list",
+          "cachedResultName": "Search Console",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit#gid=18143609"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Run Date",
+              "displayName": "Run Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Query",
+              "displayName": "Query",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Clicks",
+              "displayName": "Clicks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Impressions",
+              "displayName": "Impressions",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CTR",
+              "displayName": "CTR",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Position",
+              "displayName": "Position",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "4255aff0-720b-4b17-92b6-862510101522",
+      "name": "Save Search Console to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3424,
+        4272
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GNE4jhNDDS2oXLFZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const run=new Date().toISOString().slice(0,16).replace('T',' ');const topic=$('Run Inputs').first().json.topic;\nconst e=$input.first().json.error;const msg=e?(typeof e==='string'?e:(e.message||JSON.stringify(e))):'';\nif(msg) return [{json:{'Run Date':run,'Topic':topic,'Page Path':'ERROR: '+msg.slice(0,300),'Page Views':'','Active Users':'','Sessions':''}}];\nconst rows=($input.first().json.rows)||[];\nif(!rows.length) return [{json:{'Run Date':run,'Topic':topic,'Page Path':'(no data returned yet - normal for a new site)','Page Views':'','Active Users':'','Sessions':''}}];\nreturn rows.map(r=>({json:{'Run Date':run,'Topic':topic,'Page Path':(r.dimensionValues||[])[0]?.value||'','Page Views':Number((r.metricValues||[])[0]?.value||0),'Active Users':Number((r.metricValues||[])[1]?.value||0),'Sessions':Number((r.metricValues||[])[2]?.value||0)}}));"
+      },
+      "id": "fac99ae6-c331-4b8f-9ab5-350a759f9ec3",
+      "name": "Format Analytics Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2960,
+        4032
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE",
+          "mode": "list",
+          "cachedResultName": "SEO_Results_Sheet_Template",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1930448430,
+          "mode": "list",
+          "cachedResultName": "Articles",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1Te5GG-Rom-qG46d9fhEA4Qb74DCAsgQpvZYSV1jeOYE/edit#gid=1930448430"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": null,
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "76e491eb-4e18-42a2-b222-57511b44110d",
+      "name": "Save Analytics to Google Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        3200,
+        4032
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GNE4jhNDDS2oXLFZ",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1f87da20-3de7-4521-aeef-4e5e6f97d53b",
+              "leftValue": "={{ $('Run Inputs').first().json.gsc_site }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d6461195-b540-468a-b240-a4f768b112a0",
+      "name": "Has Search Console property?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2560,
+        4272
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4aababf7-434a-4f4d-9a2f-23df9e65475a",
+              "leftValue": "={{ $('Run Inputs').first().json.ga4_property }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "30edeea1-df8c-42f9-951c-37a6650e17b0",
+      "name": "Has GA4 property?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2448,
+        4032
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Step 2 of 2 - keywords, article, SEO\n1. In **Run Settings**, set the same Google Sheet ID. Set `gsc_site` to the Search Console property URL/prefix and `ga4_property` to the numeric GA4 Property ID (leave blank to skip either report). These are administrator settings; users do not enter them.\n2. Configure Google Sheets, Google Gemini, and the Google OAuth2 credential for Search Console/GA4 HTTP nodes.\n3. Run the form. Leave Run ID empty to use the latest run.\n4. Excel reports: open the Executions tab, click the Excel node, Binary tab, Download.",
+        "height": 220,
+        "width": 700
+      },
+      "id": "f27e87a9-2755-47eb-9a84-083ed24b070e",
+      "name": "Note a56e",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        3104
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2bc45c1a-3007-48e4-9b98-35a8bfca29e5",
+              "name": "sheet_id",
+              "type": "string",
+              "value": "PASTE_YOUR_GOOGLE_SHEET_ID_HERE"
+            },
+            {
+              "id": "be598057-64b7-4b86-a285-f617ad277549",
+              "name": "run_id_input",
+              "type": "string",
+              "value": "={{ $('SEO Step 2 Form').first().json.run_id || '' }}"
+            },
+            {
+              "id": "admin_gsc_site",
+              "name": "gsc_site",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "admin_ga4_property",
+              "name": "ga4_property",
+              "type": "string",
+              "value": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "54e15c06-f4dc-4759-9e3a-64c1096d6182",
+      "name": "Run Settings1",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        96,
+        3472
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "SEO Request Form": {
+      "main": [
+        [
+          {
+            "node": "Run Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Settings": {
+      "main": [
+        [
+          {
+            "node": "Format Run Row",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Run Row": {
+      "main": [
+        [
+          {
+            "node": "Save Run to Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Run to Google Sheet": {
+      "main": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Agent": {
+      "main": [
+        [
+          {
+            "node": "Split Articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Articles": {
+      "main": [
+        [
+          {
+            "node": "Format Articles Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Articles Rows": {
+      "main": [
+        [
+          {
+            "node": "Save Articles to Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini - Research": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Research Schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tavily Search": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bing News RSS": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google News RSS": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Page": {
+      "ai_tool": [
+        [
+          {
+            "node": "Research Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SEO Step 2 Form": {
+      "main": [
+        [
+          {
+            "node": "Run Settings1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Runs": {
+      "main": [
+        [
+          {
+            "node": "Run Inputs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Inputs": {
+      "main": [
+        [
+          {
+            "node": "Read Articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Articles": {
+      "main": [
+        [
+          {
+            "node": "Approved Articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Approved Articles": {
+      "main": [
+        [
+          {
+            "node": "Collect Search Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Search Results": {
+      "main": [
+        [
+          {
+            "node": "Autocomplete Keyword Ideas (free)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Autocomplete Keyword Ideas (free)": {
+      "main": [
+        [
+          {
+            "node": "Collect Keyword Ideas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Collect Keyword Ideas": {
+      "main": [
+        [
+          {
+            "node": "Article Analysis Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Article Analysis Agent": {
+      "main": [
+        [
+          {
+            "node": "Keyword Research Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Format Analysis Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini - Analysis": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Article Analysis Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analysis Schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Article Analysis Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keyword Research Agent": {
+      "main": [
+        [
+          {
+            "node": "AI Article Writer Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Format Keywords Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini - Keywords": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Keyword Research Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keyword Schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Keyword Research Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Article Writer Agent": {
+      "main": [
+        [
+          {
+            "node": "SEO Optimization & Metadata Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Format Article Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini - Writer": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Article Writer Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SEO Optimization & Metadata Agent": {
+      "main": [
+        [
+          {
+            "node": "Internal Linking Agent",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Format SEO Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini - SEO": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "SEO Optimization & Metadata Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SEO Schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "SEO Optimization & Metadata Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini - Linking": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Internal Linking Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Linking Schema": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Internal Linking Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Package Results": {
+      "main": [
+        [
+          {
+            "node": "Split Competitors",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Keywords",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Competitors": {
+      "main": [
+        [
+          {
+            "node": "Competitor Research Excel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Keywords": {
+      "main": [
+        [
+          {
+            "node": "Keyword Analysis Excel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Analysis Rows": {
+      "main": [
+        [
+          {
+            "node": "Save Analysis to Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Keywords Rows": {
+      "main": [
+        [
+          {
+            "node": "Save Keywords to Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Article Rows": {
+      "main": [
+        [
+          {
+            "node": "Save Article to Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format SEO Rows": {
+      "main": [
+        [
+          {
+            "node": "Save SEO to Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Internal Links Rows": {
+      "main": [
+        [
+          {
+            "node": "Save Internal Links to Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Search Console Rows": {
+      "main": [
+        [
+          {
+            "node": "Save Search Console to Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Analytics Rows": {
+      "main": [
+        [
+          {
+            "node": "Save Analytics to Google Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Internal Linking Agent": {
+      "main": [
+        [
+          {
+            "node": "Format Internal Links Rows",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Package Results",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Has Search Console property?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Has GA4 property?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Search Console property?": {
+      "main": [
+        [
+          {
+            "node": "Search Console Performance (free API)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Console Performance (free API)": {
+      "main": [
+        [
+          {
+            "node": "Format Search Console Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has GA4 property?": {
+      "main": [
+        [
+          {
+            "node": "Google Analytics 4 Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Analytics 4 Report": {
+      "main": [
+        [
+          {
+            "node": "Format Analytics Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Settings1": {
+      "main": [
+        [
+          {
+            "node": "Read Runs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "71c3b82d-5ca0-4767-b740-d17126f9e926",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "9658ad8c1d5c7216812e9866ebb06f3b358e3d8568adcca620f86682c938d771"
+  },
+  "nodeGroups": [],
+  "id": "ZLejshrvOEtSD935",
+  "tags": []
+}
