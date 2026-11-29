@@ -16,6 +16,11 @@ The first five are the modules of my capstone project, **AI-Powered Multi-Agent 
 | `Hospital - Daily Slot Generator.json` | 49 | WhatsApp appointment-booking assistant for a hospital: AI agent with Redis chat memory and tools (availability, doctors, specialties, appointment lookup); routes intents (book, cancel, reschedule); uses a Redis counter to hold a slot and avoid double booking; notifies affected patients and staff; sends daily reminders and rebooking offers for no-shows | WhatsApp Business, OpenAI, Redis, Google Sheets, Google Calendar |
 | `Hospital_Booking_Webhooks_HTTP (2).json` | 54 | Same hospital booking system, re-implemented with webhooks and HTTP requests to a backend API instead of the native Google Sheets nodes | WhatsApp Business, OpenAI, Redis, Webhooks, HTTP |
 | `SEO_Multi-Agent_research_agent_google.json` | 47 | SEO content system: a request form starts competitor and keyword research (Brave Search, keyword autocomplete), then specialized Gemini agents handle analysis, keywords, article writing, SEO metadata and internal linking with structured output parsers; results and Search Console / GA4 performance are saved to Google Sheets | Gemini, Brave Search, Google Sheets, Search Console, GA4 |
+| `SEO - Keywords, Article, Reports.json` | 60 | Two-step, form-driven SEO pipeline with a human approval point. **Step 1:** a research agent (Tavily, Bing and Google News RSS, page fetch) finds recent articles on a topic and saves them to Google Sheets, where I mark the ones to use (`Approved = yes`). **Step 2:** on the approved articles, Gemini agents analyze findings, content gaps and competitors, build a keyword map from Google Autocomplete suggestions, write an Arabic Markdown article, generate meta title / description / slug with on-page recommendations and suggest internal links; optional Search Console and GA4 reports; results go to Google Sheets tabs and Excel exports | Gemini, Tavily, Bing/Google News RSS, Google Sheets, Search Console API, GA4 API |
+| `linkedin-serper scraper.json` | 8 | Lead-list builder: runs a Google search for LinkedIn profile pages through the Serper API, pages through the results, extracts name, headline, profile URL and snippet, and upserts rows into Google Sheets by profile URL to avoid duplicates. It works from search results only — it does not log in to or scrape LinkedIn | Serper API, Google Sheets |
+| `linkedin-serper-ai-qualifier.json` | 11 | Same search pipeline plus AI lead qualification: each page of results is sent to Gemini in one request, which scores every lead from 1 to 10 for fit with a software-services agency, infers company, industry, decision level and size only from the text (otherwise "unknown"), suggests the offer and pitch angle, and drafts a short connection note for leads scoring 7 or higher; everything is appended to Google Sheets | Serper API, Gemini, Google Sheets |
+
+Node counts exclude sticky notes for the three newest workflows.
 
 ## How to use
 
@@ -26,4 +31,13 @@ The first five are the modules of my capstone project, **AI-Powered Multi-Agent 
    - `<GOOGLE_API_KEY>` — `Final_Monitor_Social_Media.json`
    - `<HUGGINGFACE_TOKEN>` — `Social Media AI Publisher (1).json`
    - `your-email@example.com` — recipient address in `Final_Workflow_inventory.json`
+   - `PUT_YOUR_SERPER_API_KEY_HERE` — `linkedin-serper-ai-qualifier.json` (node **Set Fields**); use your own Serper key in `linkedin-serper scraper.json` too
+   - `PASTE_YOUR_GOOGLE_SHEET_ID_HERE` — `SEO - Keywords, Article, Reports.json` (nodes **Run Settings** and **Run Settings1**)
 4. Update sheet IDs, Airtable bases, Telegram chat IDs and other resource IDs to your own.
+5. For the SEO pipeline, also add a Tavily API key as an HTTP Header Auth credential, and (optional) set `gsc_site` and `ga4_property` in **Run Settings1** to enable the Search Console and GA4 reports.
+
+## Responsible use of the LinkedIn lead workflows
+
+- They only read public Google search results through the Serper API; they do not access LinkedIn accounts or pages.
+- Emails or phone numbers are picked up only if they appear in a search snippet and must be treated as unverified.
+- AI scores and outreach drafts are based on the headline and snippet text alone, so check each profile manually before contacting anyone and follow LinkedIn's terms and local data-protection rules.
